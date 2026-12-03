@@ -968,7 +968,8 @@ def draw_variant4(img, draw):
     footer_text = "All stories first reported 3 December 2026"
     fw, fh = draw.textbbox((0, 0), footer_text, font=font_foot)[2:]
     draw.text(((W - fw) // 2, footer_y - fh // 2), footer_text, font=font_foot, fill=NAVY)
-if __name__ == "__main__":
+# first main() call deferred: draw_variant5 is defined below; the calls at end of file run it
+if False and __name__ == "__main__":
     main()
 if __name__ == "__main__":
     def main():
@@ -985,7 +986,6 @@ if __name__ == "__main__":
         import os
         size = os.path.getsize(fname)
         print(f"wrote {fname} 1024x1024 bytes {size}")
-    main()
 
 def draw_variant2(img, draw):
     draw.rectangle([0, 0, 1024, 1024], fill=PAPER)
@@ -1037,6 +1037,296 @@ def draw_variant2(img, draw):
         icon_fn(draw, px + panel_w - pad - icon_size//2, py + panel_h - pad - icon_size//2,
                 icon_size, ccolor)
 # __PART2b__
+
+def draw_variant5(img, draw):
+    W, H = 1024, 1024
+    # 1. Masthead
+    draw.rectangle([0, 0, W, 96], fill=NAVY)
+    font_mast = get_font("bold", 40)
+    mast_text = 'THURSDAY 3 DECEMBER 2026'
+    tw, th = draw.textbbox((0, 0), mast_text, font=font_mast)[2:]
+    draw.text((int((W - tw) / 2), int((96 - th) / 2)), mast_text, font=font_mast, fill=GOLD)
+    
+    # 2. Hero scene y 96-450
+    sky_gradient(draw, 0, 96, 1024, 450, NAVY, (232, 155, 60))
+    # sun disc
+    draw.ellipse([int(760 - 52), int(330 - 52), int(760 + 52), int(330 + 52)], fill=RED)
+    # hill ridge polygon
+    hill_points = [(0, 395), (200, 360), (400, 380), (600, 365), (800, 390), (1024, 375), (1024, 450), (0, 450)]
+    draw.polygon([(int(x), int(y)) for x, y in hill_points], fill=INK)
+    # Beijing skyline: three tiered_roof pavilions + gate tower
+    # pavilion 1
+    tiered_roof(draw, 100, 300, 120, 120, INK)
+    # pavilion 2
+    tiered_roof(draw, 350, 320, 100, 100, INK)
+    # pavilion 3
+    tiered_roof(draw, 600, 310, 140, 110, INK)
+    # gate tower: rectangle + tiered_roof on top
+    gate_x, gate_y, gate_w, gate_h = 850, 300, 80, 120
+    draw.rectangle([gate_x, gate_y, gate_x + gate_w, gate_y + gate_h], fill=INK)
+    tiered_roof(draw, gate_x, gate_y - 30, gate_w, 30, INK)
+    # viaduct deck band
+    draw.rectangle([0, 425, W, 440], fill=INK)
+    # train_big
+    train_big(draw, 70, 395, 950, 428, RED, GOLD)
+    # thin dark ground band
+    draw.rectangle([0, 440, W, 450], fill=INK)
+    
+    # 3. Headline band y 450-540
+    draw.rectangle([0, 450, W, 540], fill=NAVY)
+    font_head = get_font("bold", 36)
+    font_sub = get_font("regular", 19)
+    headline = 'Kim Jong Un Arrives in Beijing'
+    subhead = 'First state visit to China in 15 years - meets Xi Jinping'
+    # center headline
+    tw, th = draw.textbbox((0, 0), headline, font=font_head)[2:]
+    draw.text((int((W - tw) / 2), 458), headline, font=font_head, fill=WHITE)
+    # center subhead below headline
+    tw2, th2 = draw.textbbox((0, 0), subhead, font=font_sub)[2:]
+    draw.text((int((W - tw2) / 2), 502), subhead, font=font_sub, fill=GOLD)
+    
+    # 4. Four scene cards y 540-880
+    card_w = 246
+    gap = 8
+    margin = 8
+    card_xs = [margin + i * (card_w + gap) for i in range(4)]  # 8, 262, 516, 770
+    card_y_scene_top = 540
+    card_y_scene_bottom = 700
+    card_y_text_top = 700
+    card_y_text_bottom = 880
+    
+    # Card data
+    cards = [
+        {
+            'id': 'BUFFETT',
+            'chip_bg': NAVY,
+            'headline': 'Warren Buffett Dies at 96',
+            'summary': 'Legendary investor, Berkshire Hathaway chairman',
+            'draw_scene': lambda d, x, y, w, h: draw_buffett_scene(d, x, y, w, h)
+        },
+        {
+            'id': 'ALASKA QUAKE',
+            'chip_bg': TEAL,
+            'headline': 'Magnitude 7.5 Quake Hits Aleutian Islands',
+            'summary': 'Tsunami warning issued for coastal communities',
+            'draw_scene': lambda d, x, y, w, h: draw_alaska_scene(d, x, y, w, h)
+        },
+        {
+            'id': 'EPSTEIN BILL',
+            'chip_bg': NAVY,
+            'headline': 'US House Passes Epstein Files Release Bill',
+            'summary': 'Bill heads to Trump for signature',
+            'draw_scene': lambda d, x, y, w, h: draw_epstein_scene(d, x, y, w, h)
+        },
+        {
+            'id': 'MAURITANIA BOAT',
+            'chip_bg': RED,
+            'headline': 'Migrant Boat Capsizes Off Mauritania',
+            'summary': 'Hundreds feared dead in Atlantic tragedy',
+            'draw_scene': lambda d, x, y, w, h: draw_mauritania_scene(d, x, y, w, h)
+        }
+    ]
+    
+    font_chip = get_font("bold", 12)
+    font_card_head = get_font("bold", 22)
+    font_card_sum = get_font("regular", 15)
+    
+    for i, card in enumerate(cards):
+        x = card_xs[i]
+        # scene area
+        card['draw_scene'](draw, x, card_y_scene_top, card_w, card_y_scene_bottom - card_y_scene_top)
+        # text band background
+        draw.rectangle([x, card_y_text_top, x + card_w, card_y_text_bottom], fill=PAPER)
+        # thin top rule
+        draw.line([x, card_y_text_top, x + card_w, card_y_text_top], fill=INK, width=1)
+        # chip
+        draw_chip(draw, int(x + 12), int(card_y_text_top + 12), card['id'], font_chip, card['chip_bg'])
+        # headline wrapped max 3 lines within width 222
+        max_head_w = 222
+        # compute chip height to know where headline starts
+        chip_tw, chip_th = draw.textbbox((0, 0), card['id'], font=font_chip)[2:]
+        chip_h = chip_th + 8  # padding 4 top+bottom
+        headline_y = int(card_y_text_top + 12 + chip_h + 8)
+        # wrap headline
+        lines = wrap_text(draw, card['headline'], font_card_head, max_head_w)
+        if len(lines) > 3:
+            lines = lines[:3]
+        line_h = font_card_head.getbbox("Ay")[3] - font_card_head.getbbox("Ay")[1]
+        for j, line in enumerate(lines):
+            draw.text((int(x + 12), int(headline_y + j * (line_h + 4))), line, font=font_card_head, fill=INK)
+        # summary one line below headline block
+        summary_y = int(headline_y + len(lines) * (line_h + 4) + 8)
+        sum_lines = wrap_text(draw, card['summary'], font_card_sum, max_head_w)[:2]
+        draw_wrapped(draw, (int(x + 12), summary_y), sum_lines, font_card_sum, INK, leading=2)
+        # thin light outline around whole card
+        draw.rectangle([x, card_y_scene_top, x + card_w, card_y_text_bottom], outline=INK, width=1)
+    
+    # 5. Ticker y 880-980
+    draw.rectangle([0, 880, W, 980], fill=NAVY)
+    font_ticker = get_font("regular", 18)
+    ticker1 = 'UN: Israel may have committed war crimes in Lebanon  |  India passes Delimitation Bill (363 votes)'
+    ticker2 = 'Michael Caine dies at 93  |  Messi Miami out of MLS Cup playoffs  |  Brent crude above $96'
+    # two lines centered vertically in 100px band
+    tw1, th1 = draw.textbbox((0, 0), ticker1, font=font_ticker)[2:]
+    tw2, th2 = draw.textbbox((0, 0), ticker2, font=font_ticker)[2:]
+    total_h = th1 + th2 + 8
+    start_y = int(880 + (100 - total_h) / 2)
+    draw.text((int((W - tw1) / 2), start_y), ticker1, font=font_ticker, fill=WHITE)
+    draw.text((int((W - tw2) / 2), start_y + th1 + 8), ticker2, font=font_ticker, fill=GOLD)
+    
+    # 6. Footer y 988
+    font_footer = get_font("regular", 16)
+    footer = 'All stories first reported 3 December 2026'
+    twf, thf = draw.textbbox((0, 0), footer, font=font_footer)[2:]
+    draw.text((int((W - twf) / 2), 988), footer, font=font_footer, fill=NAVY)
+
+# Helper scene drawing functions for cards
+def draw_buffett_scene(draw, x, y, w, h):
+    # NAVY sky
+    draw.rectangle([x, y, x + w, y + h], fill=NAVY)
+    # candlesticks GOLD rising
+    candlesticks(draw, int(x + 20), int(y + h - 20), int(w - 40), 5, GOLD)
+    # thin gold trend line
+    draw.line([int(x + 10), int(y + h - 10), int(x + w - 10), int(y + 10)], fill=GOLD, width=1)
+
+def draw_alaska_scene(draw, x, y, w, h):
+    # dark TEAL sea
+    draw.rectangle([x, y, x + w, y + h], fill=TEAL)
+    # three white wave arcs
+    for i in range(3):
+        yy = int(y + h * (0.3 + i * 0.2))
+        draw.arc([x, yy, x + w, yy + 30], 0, 180, fill=WHITE, width=2)
+    # black crack zigzag across
+    crack(draw, int(x + 10), int(y + h // 2), int(x + w - 10), int(y + h // 2), WHITE)
+
+def draw_epstein_scene(draw, x, y, w, h):
+    # dark blue sky
+    draw.rectangle([x, y, x + w, y + h], fill=(0, 0, 80))
+    # WHITE capitol_dome centered
+    dome_w = int(w * 0.6)
+    dome_h = int(h * 0.5)
+    capitol_dome(draw, int(x + w // 2), int(y + h - 30), dome_w, dome_h, WHITE)
+    # ground line
+    draw.line([x, y + h, x + w, y + h], fill=INK, width=2)
+
+def draw_mauritania_scene(draw, x, y, w, h):
+    # sunset sky_gradient orange to RED
+    sky_gradient(draw, x, y, x + w, y + h // 2, (230, 120, 40), RED)
+    # dark sea lower half
+    draw.rectangle([x, y + h//2, x + w, y + h], fill=INK)
+    # dark boat silhouette: hull polygon + mast + red flag
+    hull = [(x + 30, y + h - 30), (x + w - 30, y + h - 30), (x + w//2, y + h//2 + 20)]
+    draw.polygon([(int(px), int(py)) for px, py in hull], fill=WHITE)
+    # mast
+    draw.line([x + w//2, y + h//2 + 20, x + w//2, y + h//2 - 30], fill=WHITE, width=3)
+    # red flag
+    draw.polygon([(x + w//2, y + h//2 - 30), (x + w//2 + 20, y + h//2 - 20), (x + w//2, y + h//2 - 10)], fill=RED)
+    # two white wave lines
+    draw.line([x, y + h//2 + 10, x + w, y + h//2 + 10], fill=WHITE, width=1)
+    draw.line([x, y + h//2 + 30, x + w, y + h//2 + 30], fill=WHITE, width=1)
+
+
+def sky_gradient(draw, x0, y0, x1, y1, top, bot, steps=28):
+    x0, y0, x1, y1 = int(x0), int(y0), int(x1), int(y1)
+    h = y1 - y0
+    if h <= 0:
+        return
+    for i in range(steps):
+        yy0 = y0 + int(i * h / steps)
+        yy1 = y0 + int((i + 1) * h / steps)
+        r = int(top[0] + (bot[0] - top[0]) * i / (steps - 1))
+        g = int(top[1] + (bot[1] - top[1]) * i / (steps - 1))
+        b = int(top[2] + (bot[2] - top[2]) * i / (steps - 1))
+        draw.rectangle([x0, yy0, x1, yy1], fill=(r, g, b))
+
+def tiered_roof(draw, x, y, w, h, fill):
+    x, y, w, h = int(x), int(y), int(w), int(h)
+    # trapezoid: top edge 60% width, centered
+    top_w = int(w * 0.6)
+    left = x + (w - top_w) // 2
+    right = left + top_w
+    # polygon points: top-left, top-right, bottom-right, bottom-left
+    draw.polygon([(left, y), (right, y), (x + w, y + h), (x, y + h)], fill=fill)
+    # upturned eave triangles at bottom corners
+    eave_h = int(h * 0.15)
+    draw.polygon([(x, y + h), (x + int(w * 0.1), y + h - eave_h), (x + int(w * 0.2), y + h)], fill=fill)
+    draw.polygon([(x + w, y + h), (x + w - int(w * 0.1), y + h - eave_h), (x + w - int(w * 0.2), y + h)], fill=fill)
+    # ridge rectangle on top
+    ridge_w = int(w * 0.15)
+    ridge_h = int(h * 0.08)
+    ridge_x = x + (w - ridge_w) // 2
+    draw.rectangle([ridge_x, y - ridge_h, ridge_x + ridge_w, y], fill=fill)
+
+def capitol_dome(draw, cx, base_y, w, h, fill):
+    cx, base_y, w, h = int(cx), int(base_y), int(w), int(h)
+    drum_h = int(h * 0.25)
+    # drum rectangle
+    draw.rectangle([cx - w // 2, base_y - drum_h, cx + w // 2, base_y], fill=fill)
+    # semicircle dome on top of drum
+    dome_top = base_y - drum_h - h
+    draw.pieslice([cx - w // 2, dome_top, cx + w // 2, base_y - drum_h], 180, 360, fill=fill)
+    # three columns under drum
+    col_w = max(1, w // 10)
+    col_h = drum_h
+    for i in range(3):
+        col_x = cx - w // 2 + (i + 1) * w // 4 - col_w // 2
+        draw.rectangle([col_x, base_y, col_x + col_w, base_y + col_h], fill=fill)
+    # flag pole + flag
+    pole_x = cx
+    pole_top = dome_top - int(h * 0.2)
+    draw.line([(pole_x, dome_top), (pole_x, pole_top)], fill=INK, width=2)
+    draw.rectangle([pole_x, pole_top - 6, pole_x + 10, pole_top], fill=RED)
+
+def candlesticks(draw, x, y_base, w, n, fill):
+    x, y_base, w, n = int(x), int(y_base), int(w), int(n)
+    if n <= 0:
+        return
+    bar_w = max(1, w // (2 * n))
+    base_h = int(h * 0.1) if 'h' in locals() else 20  # fallback, but we don't have h; use a default
+    # We'll make height grow with i: base_h + i * step
+    step = max(2, int(w / n / 2))
+    for i in range(n):
+        bar_x = x + i * (w // n) + (w // n - bar_w) // 2
+        bar_h = base_h + i * step
+        draw.rectangle([bar_x, y_base - bar_h, bar_x + bar_w, y_base], fill=fill)
+        # wick
+        draw.line([(bar_x + bar_w // 2, y_base - bar_h), (bar_x + bar_w // 2, y_base - bar_h - 4)], fill=INK, width=1)
+
+def crack(draw, x0, y0, x1, y1, fill):
+    x0, y0, x1, y1 = int(x0), int(y0), int(x1), int(y1)
+    segs = 6
+    dx = (x1 - x0) / segs
+    points = [(x0, y0)]
+    for i in range(1, segs + 1):
+        nx = x0 + int(i * dx)
+        ny = y0 + (8 if i % 2 == 1 else -8)
+        points.append((nx, ny))
+    # ensure last point is exactly (x1, y1)
+    points[-1] = (x1, y1)
+    draw.line(points, fill=fill, width=3, joint="curve")
+
+def train_big(draw, x0, y0, x1, y1, body, window):
+    x0, y0, x1, y1 = int(x0), int(y0), int(x1), int(y1)
+    # body rectangle
+    draw.rectangle([x0, y0, x1, y1], fill=body)
+    # windows
+    win_w = max(4, (x1 - x0) // 20)
+    win_h = max(4, (y1 - y0) // 3)
+    spacing = (x1 - x0) // 10
+    for i in range(10):
+        wx = x0 + i * spacing + spacing // 4
+        wy = y0 + (y1 - y0 - win_h) // 2
+        draw.rectangle([wx, wy, wx + win_w, wy + win_h], fill=window)
+    # 4 wheels below body
+    wheel_r = max(3, (y1 - y0) // 4)
+    wheel_y = y1 + wheel_r
+    for i in range(4):
+        wx = x0 + (i + 1) * (x1 - x0) // 5
+        draw.ellipse([wx - wheel_r, wheel_y - wheel_r, wx + wheel_r, wheel_y + wheel_r], fill=INK)
+    # small headlight dot at the front (right end)
+    beam_y = (y0 + y1) // 2
+    draw.ellipse([x1 - 14, beam_y - 7, x1, beam_y + 7], fill=GOLD)
+
 
 if __name__ == "__main__":
     main()
