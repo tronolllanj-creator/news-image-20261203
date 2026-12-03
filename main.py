@@ -6,10 +6,12 @@ def main():
     output_dir = os.environ.get('MAKEFUN_OUTPUT_DIR', 'out')
     os.makedirs(output_dir, exist_ok=True)
     
-    src = 'entry.png'
+    here = os.path.dirname(os.path.abspath(__file__))
+    src = os.path.join(here, 'entry.png')
     dst = os.path.join(output_dir, 'entry.png')
     
-    shutil.copy2(src, dst)
+    shutil.copy(src, dst)
+    os.chmod(dst, 0o644)
     
     with open(dst, 'rb') as f:
         magic = f.read(8)
