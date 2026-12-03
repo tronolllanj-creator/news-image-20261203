@@ -1038,6 +1038,280 @@ def draw_variant2(img, draw):
                 icon_size, ccolor)
 # __PART2b__
 
+def draw_variant6(img, draw):
+    W, H = 1024, 1024
+    # --- helpers ---
+    def m(text, size, bold=False):
+        return get_font("bold" if bold else "regular", size)
+    def tw(text, font):
+        return int(draw.textlength(text, font=font))
+    def th(font):
+        return int(font.getbbox('Ag')[3] - font.getbbox('Ag')[1])
+    # --- 1. Masthead ---
+    draw.rectangle([0, 0, W, 64], fill=NAVY)
+    f32b = m('', 32, True)
+    f14 = m('', 14, False)
+    t1 = 'THURSDAY 3 DECEMBER 2026'
+    t2 = '40 STORIES  |  12 REGIONS'
+    draw.text((int((W - tw(t1, f32b)) / 2), 8), t1, font=f32b, fill=GOLD)
+    draw.text((int((W - tw(t2, f14)) / 2), 44), t2, font=f14, fill=WHITE)
+    # --- 2. Hero: Kyiv ---
+    hero_top, hero_bottom = 64, 280
+    sky_gradient(draw, 0, hero_top, W, 232, (10,16,40), (200,80,30))
+    # two smoke plumes
+    smoke_plume(draw, 200, 140, 232, 80, (120,120,120))
+    smoke_plume(draw, 700, 140, 232, 80, (120,120,120))
+    # building row silhouettes
+    draw.ellipse([150, 190, 874, 232], fill=(255,120,30), outline=None)
+    draw.ellipse([150, 190, 874, 232], fill=(255,120,30), outline=None)
+    draw.ellipse([150, 190, 874, 232], fill=(255,120,30), outline=None)
+    building_row(draw, 0, 232, [120, 90, 150, 100, 130, 110, 140, 90], [40, 60, 35, 55, 45, 65, 38, 50], INK, GOLD)
+    # flames at two bases
+    flames(draw, 180, 232, 40, RED)
+    flames(draw, 680, 232, 40, RED)
+    # low orange glow ellipse behind buildings
+    # (glow moved above, before the buildings)
+    # headline band
+    draw.rectangle([0, 232, W, 280], fill=NAVY)
+    f24b = m('', 24, True)
+    f14b = m('', 14, False)
+    h1 = 'Kyiv Hit by Deadly Drone Strikes'
+    h2 = 'German embassy damaged — 8 killed in the capital'
+    draw.text((int((W - tw(h1, f24b)) / 2), 236), h1, font=f24b, fill=WHITE)
+    draw.text((int((W - tw(h2, f14b)) / 2), 262), h2, font=f14b, fill=GOLD)
+    # --- 3. Twelve scene cards ---
+    card_w, gap, margin = 250, 8, 8
+    row_h = 189
+    row_starts = [280, 469, 658]
+    col_starts = [margin + i * (card_w + gap) for i in range(4)]
+    # card data: (scene_drawer, chip_text, chip_colour, headline, summary)
+    def scene_kim(draw, x, y, w, h):
+        sky_gradient(draw, x, y, x+w, y+h, (10,16,40), (200,150,30))
+        tiered_roof(draw, x+20, y+h-60, 60, 60, INK)
+        tiered_roof(draw, x+w-80, y+h-60, 60, 60, INK)
+        train_big(draw, x+40, y+h-90, x+w-40, y+h-50, RED, GOLD)
+    def scene_space(draw, x, y, w, h):
+        draw.rectangle([x, y, x+w, y+h], fill=(0,0,20))
+        # stars
+        for sx, sy in [(x+50,y+30),(x+180,y+20),(x+80,y+70),(x+200,y+60)]:
+            draw.ellipse([sx, sy, sx+2, sy+2], fill=WHITE)
+        satellite(draw, x+w//2, y+h//2, 30, GOLD)
+        # thin white orbit ellipse
+        draw.ellipse([x+40, y+40, x+w-40, y+h-40], outline=WHITE, width=1)
+    def scene_shadow(draw, x, y, w, h):
+        sea_col = (60,80,110)
+        draw.rectangle([x, y, x+w, y+h], fill=sea_col)
+        tanker_ship(draw, x+30, y+h-60, x+150, y+h-20, (50,50,50))
+        # frigate silhouette behind
+        draw.polygon([(x+180, y+h-40), (x+220, y+h-80), (x+220, y+h-40)], fill=(40,40,40))
+        # tiny helicopter dot
+        draw.ellipse([x+190, y+h-100, x+200, y+h-90], fill=WHITE)
+    def scene_supreme(draw, x, y, w, h):
+        sky_gradient(draw, x, y, x+w, y+h, (80,90,120), (140,150,180))
+        capitol_dome(draw, x+w//2, y+h-30, 110, 55, (220,220,220))
+    def scene_yen(draw, x, y, w, h):
+        draw.rectangle([x, y, x+w, y+h], fill=(245,245,240))
+        chart_down(draw, x+15, y+55, w-30, 6, RED)
+        f28b = m('', 28, True)
+        txt = 'YEN 160'
+        draw.text((x + int((w - tw(txt, f28b))/2), y+62), txt, font=f28b, fill=RED)
+    def scene_defence(draw, x, y, w, h):
+        sky_gradient(draw, x, y, x+w, y+h, (10,16,40), (30,40,80))
+        jet(draw, x+w//2, y+32, 60, GOLD)
+        f28b = m('', 28, True)
+        txt = '$1.5T'
+        draw.text((x + int((w - tw(txt, f28b))/2), y+h-50), txt, font=f28b, fill=GOLD)
+    def scene_slopaganda(draw, x, y, w, h):
+        draw.rectangle([x, y, x+w, y+h], fill=(245,245,240))
+        book_phone(draw, x+w//2, y+h//2, 80, INK)
+    def scene_sensex(draw, x, y, w, h):
+        draw.rectangle([x, y, x+w, y+h], fill=(245,245,240))
+        chart_down(draw, x+15, y+55, w-30, 6, RED)
+        f28b = m('', 28, True)
+        txt = '-852'
+        draw.text((x + int((w - tw(txt, f28b))/2), y+62), txt, font=f28b, fill=RED)
+    cards = [
+        (scene_kim, 'KIM IN BEIJING', NAVY, 'Kim Jong Un Arrives in Beijing', 'First state visit in 15 years'),
+        (draw_buffett_scene, 'BUFFETT', NAVY, 'Warren Buffett Dies at 96', 'Berkshire Hathaway chairman'),
+        (draw_alaska_scene, 'ALASKA QUAKE', TEAL, 'Magnitude 7.5 Quake Off Alaska', 'Tsunami warning issued'),
+        (draw_epstein_scene, 'EPSTEIN BILL', NAVY, 'US House Passes Epstein Files Bill', 'Heads to Trump to sign'),
+        (draw_mauritania_scene, 'MAURITANIA BOAT', RED, 'Migrant Boat Capsizes Off Mauritania', 'Hundreds feared dead'),
+        (scene_space, 'SPACE WEAPON', NAVY, 'Pentagon: China Tested Space Weapon', 'Kinetic test confirmed'),
+        (scene_shadow, 'SHADOW FLEET', TEAL, 'EU Boards Shadow-Fleet Tanker', 'Found flagless off Oman'),
+        (scene_supreme, 'SUPREME COURT', NAVY, 'Supreme Court Split on AR-15 Bans', 'Barrett holds pivotal vote'),
+        (scene_yen, 'YEN', RED, 'Yen Breaks 160 to the Dollar', 'Tokyo warns it may act'),
+        (scene_defence, 'DEFENCE', NAVY, 'Trump Demands $1.5T Defence Budget', 'Largest US military ask'),
+        (scene_slopaganda, 'WORD OF THE YEAR', GOLD, "Oxford Word of the Year: 'Slopaganda'", 'AI propaganda, usage up 1,300%'),
+        (scene_sensex, 'SENSEX', RED, 'Sensex Falls 852 Points', 'Tata gives Air India Rs 11,500cr'),
+    ]
+    f12b = m('', 12, True)
+    f16b = m('', 16, True)
+    f12 = m('', 12, False)
+    for idx, (scene_fn, chip_txt, chip_col, headline, summary) in enumerate(cards):
+        row = idx // 4
+        col = idx % 4
+        cx = col_starts[col]
+        cy = row_starts[row]
+        # card outline
+        draw.rectangle([cx, cy, cx+card_w, cy+row_h], outline=(200,200,200), width=1)
+        # scene area
+        scene_fn(draw, cx, cy, card_w, 100)
+        # text band
+        draw.rectangle([cx, cy+100, cx+card_w, cy+row_h], fill=PAPER)
+        # thin top rule
+        draw.line([cx, cy+100, cx+card_w, cy+100], fill=(200,200,200), width=1)
+        # chip
+        draw_chip(draw, cx+10, cy+106, chip_txt, f12b, chip_col)
+        # headline wrapped to max 2 lines within width 230
+        hw = 230
+        wrapped = wrap_text(draw, headline, f16b, hw)
+        # take at most 2 lines
+        lines = wrapped[:2]
+        y_line = cy + 130
+        for line in lines:
+            draw.text((cx+10, y_line), line, font=f16b, fill=INK)
+            y_line += th(f16b) + 2
+        # summary one line at y+168
+        draw.text((cx+10, cy+172), summary, font=f12, fill=INK)
+    # --- 4. Briefs strip ---
+    brief_top = 848
+    draw.rectangle([0, brief_top, W, H], fill=NAVY)
+    f14b = m('', 14, True)
+    f12 = m('', 12, False)
+    draw.text((12, 854), 'MORE FROM 3 DECEMBER', font=f14b, fill=GOLD)
+    briefs = [
+        'SCHUMER — Survives leadership vote 38-12',
+        'UN — Israel may have committed war crimes',
+        'INDIA — Delimitation Bill passes, 363 votes',
+        'CULTURE — Michael Caine dies at 93',
+        "SPORT — Messi's Miami out of MLS playoffs",
+        'CRICKET — India-New Zealand Test ends in draw',
+        'OIL — Brent crude climbs above $96 a barrel',
+        'OPERA — Orchestra member killed; shows suspended',
+        'UK — Summons Russian diplomat over envoy attack',
+        'NATO — Rubio warns Ukraine war could spread',
+        'CANADA — AI cyberattack steals 125,000 files',
+        'LA — Flash floods put 8m under warning',
+        'S. AFRICA — 122 bodies in funeral fraud probe',
+        'DUTCH — PM speaks on ASML export curbs',
+        'UK — Summons Chinese ambassador',
+        'ISRAEL — Eisenkot close to forming coalition',
+        'CHILE — Judge frees French athletes',
+        'PARAGUAY — Ex-first lady charged',
+        "DESIGN — Pantone picks 'Aqua Splash' for 2027",
+        'INDIA — UPSC launches AI-enabled website',
+        'INDIA — Aravalli panel rejects 100m rule',
+        "WORDS — Cambridge picks 'human' of the year",
+        'NATO — Rutte: Kyiv must keep dialogue open',
+        'POLAND — Pledges aid if NATO flank attacked',
+        'UKRAINE — Hits Iskander plant; MiG-31 destroyed',
+        'RUSSIA — Says it downed 852 Ukrainian drones',
+        'MARKETS — Dollar index hits 21-month high',
+    ]
+    col_x = [12, 348, 684]
+    col_w = 324
+    line_h = 14
+    start_y = 874
+    for i, brief in enumerate(briefs):
+        col = i % 3
+        row = i // 3
+        x = col_x[col]
+        y = start_y + row * line_h
+        # truncate if too wide
+        text = brief
+        while tw(text, f12) > col_w and len(text) > 3:
+            text = text[:-1]
+        if text != brief:
+            text = text[:-3] + '…'
+        draw.text((x, y), text, font=f12, fill=WHITE)
+    # footer
+    footer_y = 1006
+    foot = 'All stories reported 3 December 2026'
+    draw.text((int((W - tw(foot, f12)) / 2), footer_y), foot, font=f12, fill=GOLD)
+
+def smoke_plume(draw, x, y_top, y_bot, w, fill):
+    x = int(x); y_top = int(y_top); y_bot = int(y_bot); w = int(w)
+    h = y_bot - y_top
+    for i, (ww, yy) in enumerate([(w, y_top), (int(w*0.8), y_top + h//3), (int(w*0.6), y_top + 2*h//3)]):
+        draw.ellipse([x - ww//2, yy, x + ww//2, yy + ww//2], fill=fill)
+    pts = [(x, y_top), (x + int(w*0.1), y_top + h//3), (x - int(w*0.1), y_top + 2*h//3), (x, y_bot)]
+    draw.line(pts, fill=fill, width=2)
+
+def flames(draw, x0, y_base, w, fill):
+    x0 = int(x0); y_base = int(y_base); w = int(w)
+    heights = [int(w*0.9), int(w*1.3), int(w*0.8)]
+    for i, h in enumerate(heights):
+        x_left = x0 + i * (w // 2)
+        tri = [(x_left, y_base), (x_left + w//3, y_base - h), (x_left + 2*w//3, y_base)]
+        draw.polygon(tri, fill=fill if i % 2 == 0 else GOLD)
+
+def satellite(draw, cx, cy, s, fill):
+    cx = int(cx); cy = int(cy); s = int(s)
+    body = [cx - s//2, cy - s//4, cx + s//2, cy + s//4]
+    draw.rectangle(body, fill=fill)
+    panel_h = s // 3
+    draw.rectangle([cx - s - s//2, cy - panel_h//2, cx - s//2, cy + panel_h//2], fill=GOLD)
+    draw.rectangle([cx + s//2, cy - panel_h//2, cx + s + s//2, cy + panel_h//2], fill=GOLD)
+    draw.line([cx, cy, cx + s, cy - s//2], fill=fill, width=2)
+
+def tanker_ship(draw, x0, y0, x1, y1, fill):
+    x0 = int(x0); y0 = int(y0); x1 = int(x1); y1 = int(y1)
+    hull = [(x0, y1), (x1, y1), (x1, y0 + (y1-y0)//3), (x0 + (x1-x0)//5, y0), (x0, y0)]
+    draw.polygon(hull, fill=fill)
+    deck = [x0 + (x1-x0)//10, y0, x1 - (x1-x0)//10, y0 + (y1-y0)//5]
+    draw.rectangle(deck, fill=NAVY)
+    funnel = [x0 + (x1-x0)//2 - 10, y0 - 20, x0 + (x1-x0)//2 + 10, y0]
+    draw.rectangle(funnel, fill=RED)
+    draw.line([x0 + (x1-x0)//2, y0 - 20, x0 + (x1-x0)//2, y0 - 40], fill=INK, width=2)
+
+def chart_down(draw, x, y_base, w, n, fill):
+    x = int(x); y_base = int(y_base); w = int(w); n = int(n)
+    bar_w = max(1, w // (2 * n))
+    max_h = min(w // 2, 50)
+    tops = []
+    for i in range(n):
+        h = max_h - i * (max_h // max(1, n-1))
+        bx = x + i * (bar_w + max(1, w // (4*n)))
+        draw.rectangle([bx, y_base - h, bx + bar_w, y_base], fill=fill)
+        tops.append((bx + bar_w//2, y_base - h))
+    if len(tops) >= 2:
+        draw.line(tops, fill=RED, width=2)
+
+def jet(draw, cx, cy, s, fill):
+    cx = int(cx); cy = int(cy); s = int(s)
+    fuselage = [(cx - s//2, cy), (cx + s, cy - s//6), (cx + s, cy + s//6), (cx - s//2, cy)]
+    draw.polygon(fuselage, fill=fill)
+    wing_l = [(cx - s//4, cy), (cx - s, cy - s//2), (cx - s//2, cy)]
+    wing_r = [(cx - s//4, cy), (cx - s, cy + s//2), (cx - s//2, cy)]
+    draw.polygon(wing_l, fill=fill); draw.polygon(wing_r, fill=fill)
+    tail = [(cx - s//2, cy), (cx - s//2 - s//3, cy - s//4), (cx - s//2 - s//3, cy + s//4)]
+    draw.polygon(tail, fill=fill)
+
+def book_phone(draw, cx, cy, s, fill):
+    cx = int(cx); cy = int(cy); s = int(s)
+    left = [(cx - s, cy - s//2), (cx, cy - s//3), (cx, cy + s//3), (cx - s, cy + s//2)]
+    right = [(cx, cy - s//3), (cx + s, cy - s//2), (cx + s, cy + s//2), (cx, cy + s//3)]
+    draw.polygon(left, fill=fill); draw.polygon(right, fill=WHITE)
+    for i in range(3):
+        yy = cy - s//3 + i * (s//4)
+        draw.line([cx - s + 5, yy, cx - 5, yy], fill=INK, width=2)
+        draw.line([cx + 5, yy, cx + s - 5, yy], fill=INK, width=2)
+    px = cx + s//2; py = cy
+    draw.rectangle([px, py - s//3, px + s//2, py + s//3], fill=NAVY)
+    draw.line([px + 3, py - s//6, px + s//2 - 3, py - s//6 + 4], fill=TEAL, width=2)
+    draw.line([px + 3, py, px + s//2 - 3, py + 4], fill=TEAL, width=2)
+
+def building_row(draw, x0, base_y, widths, heights, fill, win):
+    x0 = int(x0); base_y = int(base_y)
+    x = x0
+    for w, h in zip(widths, heights):
+        w = int(w); h = int(h)
+        draw.rectangle([x, base_y - h, x + w, base_y], fill=fill)
+        draw.rectangle([x + 4, base_y - h + 4, x + 10, base_y - h + 10], fill=win)
+        draw.rectangle([x + w - 10, base_y - h + 4, x + w - 4, base_y - h + 10], fill=win)
+        x += w + 4
+
+
 def draw_variant5(img, draw):
     W, H = 1024, 1024
     # 1. Masthead
