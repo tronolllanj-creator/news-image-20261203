@@ -832,6 +832,142 @@ def draw_variant3(img, draw):
     draw.text((footer_x, footer_y), footer_text, font=footer_font, fill=NAVY)
 
 # __PART2__
+
+def draw_variant4(img, draw):
+    W, H = img.size
+    # 1. Navy banner
+    banner_h = 108
+    draw.rectangle([0, 0, W, banner_h], fill=NAVY)
+    font_banner = get_font('bold', 44)
+    banner_text = "THURSDAY 3 DECEMBER 2026"
+    tw, th = draw.textbbox((0, 0), banner_text, font=font_banner)[2:]
+    draw.text(((W - tw) // 2, (banner_h - th) // 2), banner_text, font=font_banner, fill=GOLD)
+    
+    # 2. Hero section
+    hero_top = banner_h
+    hero_bottom = 430
+    hero_h = hero_bottom - hero_top
+    # Train icon
+    icon_size = 110
+    icon_x = 40
+    icon_y = hero_top + (hero_h - icon_size) // 2
+    draw_icon_train(draw, icon_x + icon_size // 2, icon_y + icon_size // 2, icon_size, RED)
+    # Text area to the right of icon
+    text_x = icon_x + icon_size + 20
+    text_w = W - text_x - 40
+    # Headline
+    font_head = get_font('bold', 40)
+    headline = "Kim Jong Un Arrives in Beijing"
+    head_lines = wrap_text(draw, headline, font_head, text_w)[:2]
+    draw_wrapped(draw, (text_x, hero_top + 20), head_lines, font_head, NAVY, leading=6)
+    head_h = len(head_lines) * (font_head.getbbox("Ay")[3] - font_head.getbbox("Ay")[1] + 6)
+    # Sub-headline
+    font_sub = get_font('regular', 22)
+    subhead = "First state visit to China in 15 years - meets Xi Jinping"
+    sub_y = hero_top + 20 + head_h + 10
+    sub_lines = wrap_text(draw, subhead, font_sub, text_w)[:2]
+    draw_wrapped(draw, (text_x, sub_y), sub_lines, font_sub, NAVY, leading=4)
+    # Thin red rule at y=430
+    draw.line([(0, hero_bottom), (W, hero_bottom)], fill=RED, width=1)
+    
+    # 3. 2x2 grid
+    grid_top = hero_bottom
+    grid_bottom = 880
+    grid_h = grid_bottom - grid_top
+    gap = 20
+    margin = 20
+    panel_w = (W - 3 * gap - 2 * margin) // 2
+    panel_h = (grid_h - 3 * gap) // 2
+    panels = [
+        {
+            'chip': 'BUFFETT',
+            'chip_bg': NAVY,
+            'chip_fg': WHITE,
+            'headline': 'Warren Buffett Dies at 96',
+            'summary': 'Legendary investor and Berkshire Hathaway chairman passes away',
+            'icon_func': draw_icon_barchart,
+            'icon_color': NAVY,
+        },
+        {
+            'chip': 'ALASKA QUAKE',
+            'chip_bg': TEAL,
+            'chip_fg': WHITE,
+            'headline': 'Magnitude 7.5 Quake Hits Aleutian Islands',
+            'summary': 'Tsunami warning issued for coastal communities',
+            'icon_func': draw_icon_wave,
+            'icon_color': TEAL,
+        },
+        {
+            'chip': 'EPSTEIN BILL',
+            'chip_bg': NAVY,
+            'chip_fg': NAVY,
+            'headline': 'US House Passes Epstein Files Release Bill',
+            'summary': 'Legislation now heads to Trump for signature',
+            'icon_func': draw_icon_gavel,
+            'icon_color': GOLD,
+        },
+        {
+            'chip': 'MAURITANIA BOAT',
+            'chip_bg': RED,
+            'chip_fg': WHITE,
+            'headline': 'Migrant Boat Capsizes Off Mauritania',
+            'summary': 'Hundreds feared dead in Atlantic tragedy',
+            'icon_func': draw_icon_boat,
+            'icon_color': RED,
+        },
+    ]
+    font_chip = get_font('bold', 13)
+    font_h2 = get_font('bold', 24)
+    font_sum = get_font('regular', 17)
+    icon_px = 56
+    for idx, p in enumerate(panels):
+        col = idx % 2
+        row = idx // 2
+        px = margin + col * (panel_w + gap)
+        py = grid_top + row * (panel_h + gap)
+        # Chip
+        chip_w, chip_h = draw_chip(draw, px + 16, py + 16, p['chip'], font_chip, p['chip_bg'])
+        # Headline
+        hx = px + 16
+        hy = py + 16 + chip_h + 8
+        h2_lines = wrap_text(draw, p['headline'], font_h2, panel_w - 32)[:2]
+        draw_wrapped(draw, (hx, hy), h2_lines, font_h2, INK, leading=4)
+        head_h = len(h2_lines) * (font_h2.getbbox("Ay")[3] - font_h2.getbbox("Ay")[1] + 4)
+        # Summary
+        sy = hy + head_h + 6
+        sum_lines = wrap_text(draw, p['summary'], font_sum, panel_w - 32)[:1]
+        draw_wrapped(draw, (hx, sy), sum_lines, font_sum, INK, leading=4)
+        # Icon bottom-right
+        ix = px + panel_w - 16 - icon_px
+        iy = py + panel_h - 16 - icon_px
+        p['icon_func'](draw, ix + icon_px // 2, iy + icon_px // 2, icon_px, p['icon_color'])
+    # Light divider lines
+    # Vertical center line
+    draw.line([(W // 2, grid_top), (W // 2, grid_bottom)], fill=INK, width=1)
+    # Horizontal center line
+    draw.line([(margin, grid_top + panel_h + gap // 2), (W - margin, grid_top + panel_h + gap // 2)], fill=INK, width=1)
+    
+    # 4. Navy ticker strip
+    ticker_top = grid_bottom
+    ticker_bottom = 980
+    draw.rectangle([0, ticker_top, W, ticker_bottom], fill=NAVY)
+    font_tick = get_font('regular', 18)
+    line1 = "UN: Israel may have committed war crimes in Lebanon  |  India passes Delimitation Bill (363 votes)"
+    line2 = "Michael Caine dies at 93  |  Messi Miami out of MLS Cup playoffs  |  Brent crude above $96"
+    # Measure line heights
+    _, l1h = draw.textbbox((0, 0), line1, font=font_tick)[2:]
+    _, l2h = draw.textbbox((0, 0), line2, font=font_tick)[2:]
+    total_h = l1h + l2h + 10
+    start_y = ticker_top + (ticker_bottom - ticker_top - total_h) // 2
+    draw.text((40, start_y), line1, font=font_tick, fill=WHITE)
+    draw.text((40, start_y + l1h + 10), line2, font=font_tick, fill=GOLD)
+    
+    # 5. Footer
+    footer_y = 988
+    font_foot = get_font('regular', 16)
+    footer_text = "All stories first reported 3 December 2026"
+    fw, fh = draw.textbbox((0, 0), footer_text, font=font_foot)[2:]
+    draw.text(((W - fw) // 2, footer_y - fh // 2), footer_text, font=font_foot, fill=NAVY)
 if __name__ == "__main__":
     main()
 if __name__ == "__main__":
@@ -901,6 +1037,7 @@ def draw_variant2(img, draw):
         icon_fn(draw, px + panel_w - pad - icon_size//2, py + panel_h - pad - icon_size//2,
                 icon_size, ccolor)
 # __PART2b__
+
 if __name__ == "__main__":
     main()
 
